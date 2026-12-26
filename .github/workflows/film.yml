@@ -1,0 +1,32 @@
+name: film
+run-name: film ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      plan: {required: true}
+      parts: {required: true}
+      total: {required: true}
+      still: {required: false, default: ''}
+      tag: {required: true}
+permissions: {contents: read}
+jobs:
+  part:
+    name: part ${{ matrix.k }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: {k: "${{ fromJSON(inputs.parts) }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - name: tools
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends mypaint mypaint-data mypaint-brushes libmypaint-common python3-numpy python3-opencv python3-pil python3-cairo python3-scipy fonts-dejavu-core ffmpeg
+          sudo mkdir -p /home/claude/mas && sudo ln -s "$GITHUB_WORKSPACE/zak" /home/claude/zak && sudo ln -s "$GITHUB_WORKSPACE/zak/anim2" /home/claude/mas/anim2 && sudo chmod a+rx /home/claude /home/claude/mas
+          /usr/bin/python3.12 -c "import cv2,numpy,PIL;print(cv2.__version__,numpy.__version__,PIL.__version__)"
+      - name: shoot
+        env: {PLAN: "${{ inputs.plan }}", STILL: "${{ inputs.still }}", TOTAL: "${{ inputs.total }}", K: "${{ matrix.k }}"}
+        run: /usr/bin/python3.12 run.py "$K" "$TOTAL" "$PLAN" "$STILL"
+      - uses: actions/upload-artifact@v4
+        with: {name: "part-${{ matrix.k }}", path: out/, if-no-files-found: error, compression-level: 0, retention-days: 5}
