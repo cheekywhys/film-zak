@@ -137,7 +137,7 @@ def scS(t,i):
         if n=='us' and t>36.3: bg=tears(bg,*B[:2],B[2],t,ease((t-36.4)/.4)*(1-ease((t-39.3)/.3)))
     if 36.55<t: # утка: в руках, потом на полу
         X,Y,m=C.P(m1('us',t)[0],-.30,0);u=ease((t-38.35)/.45);dx=-.40*u;b=.03*math.sin(t*3);X2,Y2,m2=C.P(P1['us'][0]+dx,-.55,0);y_=Y+.02*m+(Y2-Y-.02*m)*u;x_=X+(X2-X)*u
-        bg=prop(bg,'utka',x_,y_-.45*m*math.sin(math.pi*u),m,.66,b,0)
+        bg=prop(bg,'utka',x_,y_-.05*m*math.sin(math.pi*u),m,.66,b,0)
         if u<.5: k_=m/280*.40;bg=hands(bg,x_,y_-.15*m,.17*m,k_)
     on=0 if t<.35 else (1 if t>.95 else float(math.sin((t-.35)*60)>-.2)*(.5+.5*(t>.7)));return hud1(fade(vign(bg,.28),1-on),t)
 # ---------- Б. лампы гаснут, все жмутся, Россия вызывается
@@ -160,7 +160,7 @@ def m2(n,t):
     if t>70.3:                                                      # пятятся и бегут в дверь
         o={'us':0,'it':.35,'br':.55,'gb':.95,'in':.8,'de':1.15,'au':1.3,'eg':1.5,'jp':1.72}.get(n,0);y-=.12*ease((t-70.3)/.5)*(t<71.6+o)
         if n=='us': h+=sum(jmp(t,q,1.5) for q in(70.5,70.98,71.45))
-        r_=cl((t-71.75-o)/.95);x+=(1.35-x)*ease(r_);y+=(2.50-y)*r_;h+=.32*abs(math.sin(r_*math.pi*3))*(r_<1);yw=yw*(1-min(1,r_*4))+cl((1.35-x)*.6,-.7,.7)*min(1,r_*4)
+        r_=cl((t-71.75-o)/.95);x+=(1.35-x)*ease(r_);y+=(2.50-y)*(cl((r_-.45)/.55) if n in('gb','in','de') else r_);h+=.32*abs(math.sin(r_*math.pi*3))*(r_<1);yw=yw*(1-min(1,r_*4))+cl((1.35-x)*.6,-.7,.7)*min(1,r_*4)
     return x,y,h,s,ro,yw
 def f2(n,t):
     k=ALL.index(n);g=fseq(t,(0,0,SURP),(D1+.1+.04*(k%4),.15,dict(WORRY,U=.25)),(D2+.1,.2,(WORRY,dict(WORRY,U=.26,ps=.07),dict(SURP,bt=-.14,mc=-.06))[k%3]))
@@ -178,20 +178,19 @@ def scT(t,i):
     cy=key(t,(40.6,560),(41.3,560),(41.5,720),(42.8,720),(43.1,560),(43.5,560),(43.8,780),(49.2,770),(49.6,760),(51.8,760),(52.1,560),(53.4,560),(53.9,640),(57.1,640),(57.4,590),(58.4,580),(58.8,580),(59.2,600),(59.5,730),(61.4,730),(61.9,560),(62.8,560),(66.3,540),(66.6,760),(68,760),(68.3,720),(70.2,720),(70.45,740),(71.7,720),(72.2,600),(75,600))
     C=SHOP().view(z,cx,cy,sum(q[0] for q in a),sum(q[1] for q in a));bg=C.bg(im_(I));dk=0 if t<D1+.4 else(.05 if t<D2+.4 else(.16 if t<D3+.4 else .24));bg=kivi(bg,C,t,min(.7,dk*3.5)) if t<D3 else bg
     # Тень в проходе
-    ey=ease((t-56.95)/.35)*(1-ease((t-58.15)/.12))*(1-max(0,1-abs(t-57.55)/.07));gr=ease((t-57.75)/.2)
-    if 56.9<t<58.5: s,c=surf();X,Y,m=C.P(-.35,11.0,2.75);shadow(c,X,Y,m,t,.35*ease((t-57.9)/.2),ey,gr,(0,.5),body=1.);bg=lay(bg,s)
-    if 62.9<t<72.2:                                                 # голос России из темноты: два маленьких глаза на её высоте
-        e=ease((t-63.0)/.3)*(1-max(0,1-abs(t-64.55)/.08))*(1-max(0,1-abs(t-67.9)/.08));d=key(t,(63,17),(66.4,15.5),(70,13.),(72.2,9.));s,c=surf();X,Y,m=C.P(-.35,d,1.0 if t<69.9 else 1.0+1.6*ease((t-69.9)/1.2));shadow(c,X,Y,m*(.42+.55*ease((t-69.9)/1.2)),t,0,e,ease((t-65.6)/.6),(0,0),body=1. if t>69.5 else 0);bg=lay(bg,s)
+    ey=ease((t-56.95)/.35)*(1-ease((t-58.15)/.12))*(1-max(0,1-abs(t-57.55)/.07));gr=ease((t-57.75)/.2)*(1-ease((t-58.12)/.14))
+    if 56.9<t<58.75: s,c=surf();X,Y,m=C.P(-.35,11.0,2.75);shadow(c,X,Y,m,t,.35*ease((t-57.9)/.2),ey,gr,(0,.5),body=1.);bg=lay(bg,s,ease((t-56.9)/.12)*(1-ease((t-58.3)/.42)))
+    if 62.9<t:                                                 # голос России из темноты: два маленьких глаза на её высоте
+        e=ease((t-63.0)/.3)*(1-max(0,1-abs(t-64.55)/.08))*(1-max(0,1-abs(t-67.9)/.08));d=key(t,(63,17),(66.4,15.5),(70,13.),(72.2,9.),(74.5,5.2));s,c=surf();X,Y,m=C.P(-.35,d,1.0 if t<69.9 else 1.0+1.6*ease((t-69.9)/1.2));shadow(c,X,Y,m*(.42+.55*ease((t-69.9)/1.2)),t,0,e,ease((t-65.6)/.6),(0,0),body=1. if t>69.5 else 0);bg=lay(bg,s)
     sh0=0;L_=sorted(ALL,key=lambda q:-m2(q,t)[1]);op=ease((t-71.62)/.15) if t<74.45 else 0;dn=0;dc=0
     for n in L_:
         x,y=m2(n,t)[:2]
-        if n=='ru' and t>58.3: continue
         if y<2.55 and not dn: bg=door(bg,C,t,op,dk);dn=1
         if y<CART[1] and not dc: bg=cart(bg,C,t,dk);dc=1
         if y>=2.42 and t>71 and n!='ru': continue
-        d2=dk+(.30*cl((y-1)/6.)+.25*ease((t-57.8)/.4) if n=='ru' else 0);bg,_=body(bg,C,n,t,i,m2,f2,'M2',TS2-.1,34.8,dark=min(.75,d2))
-        if n=='ru' and t>57.95:                                     # тьма закрывает Россию
-            s,c=surf();X,Y,m=C.P(x,y,.5);q=ease((t-57.95)/.3);g=cairo.RadialGradient(X,Y,m*.2,X,Y,m*1.9);g.add_color_stop_rgba(0,.01,.01,.015,q);g.add_color_stop_rgba(.6,.01,.01,.015,q);g.add_color_stop_rgba(1,.01,.01,.015,0);c.set_source(g);c.arc(X,Y,m*1.9,0,7);c.fill();bg=lay(bg,s)
+        d2=dk+(.30*cl((y-1)/6.)+.25*ease((t-57.8)/.4) if n=='ru' else 0);bg=bg if n=='ru' and t>58.24 else body(bg,C,n,t,i,m2,f2,'M2',TS2-.1,34.8,dark=min(.75,d2))[0]
+        if n=='ru' and 57.95<t<58.9:                                     # тьма закрывает Россию
+            s,c=surf();X,Y,m=C.P(x,y,.5);q=ease((t-57.95)/.3)*(1-ease((t-58.4)/.45));g=cairo.RadialGradient(X,Y,m*.2,X,Y,m*1.9);g.add_color_stop_rgba(0,.01,.01,.015,q);g.add_color_stop_rgba(.6,.01,.01,.015,q);g.add_color_stop_rgba(1,.01,.01,.015,0);c.set_source(g);c.arc(X,Y,m*1.9,0,7);c.fill();bg=lay(bg,s)
     if not dn: bg=door(bg,C,t,op,dk)
     if not dc: bg=cart(bg,C,t,dk)
     X,Y,m=C.P(P1['us'][0]-.40,-.55,0);bg=prop(bg,'utka',X,Y,m,.66,.04*math.sin(t*2.3) if t>72 else 0,dk)
